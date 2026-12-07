@@ -49,7 +49,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
           </span>
         </div>
 
-        <div className="relative aspect-[9/4] overflow-hidden">
+        <div className="relative aspect-9/4 overflow-hidden">
           <motion.div className="absolute inset-0" style={{ scale }}>
             <Image
               src={project.image}

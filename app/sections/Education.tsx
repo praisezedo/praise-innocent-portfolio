@@ -53,7 +53,7 @@ export default function Education() {
                 B.Eng. Software Engineering
               </span>
               <span className="rounded-full border border-rule px-4 py-1.5 text-sm text-dim">
-                300 Level
+                400 Level
               </span>
             </Reveal>
 
