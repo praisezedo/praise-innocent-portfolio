@@ -1,169 +1,154 @@
 "use client";
 
-import Image from "next/image";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
-
+import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import ChapterHeader from "../components/ChapterHeader";
+import Reveal from "../components/Reveal";
 import { projects } from "../constants/projects";
+import { easeOut, inViewOnce } from "../lib/motion";
 
-gsap.registerPlugin(ScrollTrigger);
+type Project = (typeof projects)[number];
 
-export default function Projects() {
-  const sectionRef = useRef<HTMLElement>(null);
+function ProjectRow({ project, index }: { project: Project; index: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const flip = index % 2 === 1;
 
-  useGSAP(() => {
-    const section = sectionRef.current;
-
-    if (!section) {
-      return;
-    }
-
-    const cards = Array.from(
-      section.querySelectorAll<HTMLElement>(".project-card")
-    );
-
-    if (!cards.length) {
-      return;
-    }
-
-    const mm = gsap.matchMedia();
-    const grid = section.querySelector(".projects-grid") ?? section;
-
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      gsap.set(cards, { autoAlpha: 1, y: 0 });
-    });
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.set(cards, { autoAlpha: 0, y: 48 });
-
-      const reveal = gsap.to(cards, {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: grid,
-          start: "top 82%",
-          toggleActions: "play none none none",
-          once: true,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      return () => reveal.kill();
-    });
-
-    const refresh = gsap.delayedCall(0, () => {
-      ScrollTrigger.refresh();
-    });
-
-    return () => {
-      refresh.kill();
-      mm.revert();
-    };
-  }, { scope: sectionRef });
+  // The screenshot settles from slightly zoomed-in as the row crosses the screen.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "center center"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
 
   return (
-    <section
-      ref={sectionRef}
-      id="projects"
-      className="relative overflow-hidden px-4 py-24 sm:px-6 md:px-16 md:py-28 lg:px-24"
+    <article
+      ref={ref}
+      className="grid items-center gap-10 border-t border-rule py-14 md:py-20 lg:grid-cols-12 lg:gap-16"
     >
-      <div className="absolute right-0 top-20 h-75 w-75 max-w-full rounded-full bg-cyan-500/10 blur-[120px]" />
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="mb-4 text-sm uppercase tracking-[0.3em] text-cyan-400">
-            Projects
-          </p>
-
-          <h2 className="text-xl font-bold leading-tight sm:text-4xl md:text-4xl lg:text-5xl">
-            Some things I&apos;ve been building.
-          </h2>
-
-          <p className="mt-6 leading-8 text-slate-400">
-            These projects represent my journey as a software engineering
-            student learning frontend engineering, UI systems, animation, and
-            problem-solving through real applications.
-          </p>
+      {/* Browser-style frame */}
+      <motion.a
+        href={project.live}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Open ${project.title} live demo`}
+        className={`group block overflow-hidden rounded-md border border-rule bg-raise lg:col-span-7 ${
+          flip ? "lg:order-2" : ""
+        }`}
+        initial={{ opacity: 0, clipPath: "inset(12% 0 0 0)" }}
+        whileInView={{ opacity: 1, clipPath: "inset(0% 0 0 0)" }}
+        viewport={inViewOnce}
+        transition={{ duration: 1, ease: easeOut }}
+      >
+        <div className="flex h-9 items-center gap-2 border-b border-rule px-4">
+          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
+          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
+          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
+          <span className="ml-3 truncate font-mono text-[0.7rem] text-dim">
+            {project.live.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+          </span>
         </div>
 
-        <div className="projects-grid mt-12 grid gap-8 sm:mt-16 lg:grid-cols-2">
-          {projects.map((project) => (
-            <article
-              key={project.title}
-              className="project-card overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/3 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40 sm:rounded-4xl"
-            >
-              <div className="px-4 pt-4 sm:p-0">
-                <div className="relative mx-auto aspect-16/10 w-full max-w-80 overflow-hidden rounded-3xl sm:h-65 sm:max-w-none sm:rounded-none">
-                  <Image
-                    src={project.image}
-                    alt={project.title}
-                    fill
-                    sizes="(max-width: 639px) calc(100vw - 4rem), (max-width: 1023px) 100vw, 50vw"
-                    quality={78}
-                    className="object-cover transition duration-500 hover:scale-105"
-                  />
-                </div>
-              </div>
+        <div className="relative aspect-[9/4] overflow-hidden">
+          <motion.div className="absolute inset-0" style={{ scale }}>
+            <Image
+              src={project.image}
+              alt={`${project.title} screenshot`}
+              fill
+              sizes="(max-width: 1023px) 100vw, 58vw"
+              className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </motion.div>
+        </div>
+      </motion.a>
 
-              <div className="p-5 sm:p-8">
-                <h3 className="text-xl font-bold text-white sm:text-2xl">
-                  {project.title}
-                </h3>
+      <div className={`lg:col-span-5 ${flip ? "lg:order-1" : ""}`}>
+        <Reveal>
+          <p className="eyebrow">
+            <span className="text-accent">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            {"  /  "}
+            {project.tech.slice(0, 3).join(" · ")}
+          </p>
 
-                <p className="mt-4 text-base leading-7 text-slate-400 sm:mt-5 sm:leading-8">
-                  {project.description}
-                </p>
+          <h3 className="display-lg mt-5">{project.title}</h3>
 
-                <div className="mt-5 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
-                  {project.tech.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 text-sm text-cyan-300 sm:px-4"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+          <p className="mt-6 leading-8 text-dim">{project.description}</p>
+        </Reveal>
 
-                <ul className="mt-5 space-y-3 sm:mt-6">
-                  {project.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="text-sm text-slate-400"
-                    >
-                      - {feature}
-                    </li>
-                  ))}
-                </ul>
+        <Reveal delay={0.08}>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {project.tech.map((t) => (
+              <li
+                key={t}
+                className="rounded-full border border-rule px-3 py-1 font-mono text-xs text-dim"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
 
-                <div className="mt-7 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${project.title} live demo`}
-                    className="rounded-full bg-cyan-400 px-5 py-3 font-semibold text-slate-950 transition hover:bg-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-200 focus:ring-offset-2 focus:ring-offset-[#050816] sm:px-6"
-                  >
-                    Live Demo
-                  </a>
+          <ul className="mt-8 space-y-2 text-sm text-dim">
+            {project.features.map((f) => (
+              <li key={f} className="flex gap-3">
+                <span aria-hidden className="mt-2.5 h-px w-4 shrink-0 bg-accent" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
 
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${project.title} GitHub repository`}
-                    className="rounded-full border border-white/10 px-5 py-3 font-semibold text-white transition hover:border-cyan-400 hover:text-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-[#050816] sm:px-6"
-                  >
-                    GitHub
-                  </a>
-                </div>
-              </div>
-            </article>
+        <Reveal delay={0.14} className="mt-10 flex flex-wrap items-center gap-3">
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${project.title} live demo`}
+            className="btn bg-fg text-canvas hover:bg-accent hover:text-on-accent"
+          >
+            Live demo <span aria-hidden>↗</span>
+          </a>
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Open ${project.title} GitHub repository`}
+            className="btn border border-rule text-fg hover:border-accent hover:text-accent"
+          >
+            Source code
+          </a>
+        </Reveal>
+      </div>
+    </article>
+  );
+}
+
+export default function Projects() {
+  return (
+    <section
+      id="projects"
+      className="relative px-6 py-28 md:px-12 md:py-36 lg:px-24"
+    >
+      <div className="mx-auto max-w-7xl">
+        <ChapterHeader
+          number="04"
+          kicker="Proof"
+          title="Things I've built to learn how products really work."
+          emphasis={["built"]}
+        />
+
+        <Reveal>
+          <p className="mt-8 max-w-xl leading-8 text-dim">
+            Each project taught me something different about frontend
+            engineering, UI systems, animation and problem-solving in real
+            applications.
+          </p>
+        </Reveal>
+
+        <div className="mt-16 md:mt-24">
+          {projects.map((project, i) => (
+            <ProjectRow key={project.title} project={project} index={i} />
           ))}
         </div>
       </div>

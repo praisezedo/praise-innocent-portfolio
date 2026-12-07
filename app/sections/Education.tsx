@@ -1,67 +1,110 @@
+"use client";
+
+import { useRef } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import ChapterHeader from "../components/ChapterHeader";
+import Reveal from "../components/Reveal";
+import { easeOut, inViewOnce } from "../lib/motion";
+
+const focusAreas = [
+  "Software engineering fundamentals",
+  "Data structures and algorithms",
+  "Web development and frontend engineering",
+  "Problem solving and system design",
+  "Building practical projects",
+  "AI-enabled software",
+];
 
 export default function Education() {
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // The vertical rule beside the list draws itself as you read down it.
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 0.75", "end 0.6"],
+  });
+  const draw = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+
   return (
     <section
       id="education"
-      className="relative overflow-hidden px-4 py-20 sm:px-6 md:px-16 md:py-28 lg:px-24"
+      className="relative border-t border-rule px-6 py-28 md:px-12 md:py-36 lg:px-24"
     >
-      <div className="absolute inset-0 opacity-20" />
+      <div className="mx-auto max-w-7xl">
+        <ChapterHeader
+          number="02"
+          kicker="Foundation"
+          title="Learning the fundamentals properly, before the tools."
+          emphasis={["fundamentals"]}
+        />
 
-      <div className="relative z-10 mx-auto max-w-5xl">
-        <p className="mb-4 text-xs uppercase tracking-[0.3em] text-cyan-400 sm:text-sm">
-          Education
-        </p>
-
-        <h2 className="text-xl font-bold leading-tight text-white sm:text-3xl md:text-4xl lg:text-5xl">
-          Academic foundation and growth
-        </h2>
-
-        <div className="mt-8 rounded-3xl border border-white/10 bg-white/4 p-4 backdrop-blur-md sm:mt-10 sm:p-6 md:p-8 md:rounded-[1.75rem]">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-300 sm:text-xs">
-                Institution
-              </p>
-              <h3 className="mt-3 text-xl font-semibold text-white sm:text-2xl lg:text-3xl">
-                Federal University of Technology, Owerri (FUTO)
+        <div className="mt-16 grid gap-16 md:mt-24 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-5">
+            <Reveal>
+              <p className="eyebrow">Institution</p>
+              <h3 className="display-md mt-4">
+                Federal University of Technology, Owerri
               </h3>
-            </div>
+              <p className="mt-2 text-dim">FUTO</p>
+            </Reveal>
 
-            <span className="inline-flex w-fit items-center rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-2 text-xs font-medium text-cyan-200 lg:text-sm">
-              300 Level
-            </span>
+            <Reveal delay={0.08} className="mt-10 flex flex-wrap gap-3">
+              <span className="rounded-full border border-accent/50 px-4 py-1.5 text-sm text-accent">
+                B.Eng. Software Engineering
+              </span>
+              <span className="rounded-full border border-rule px-4 py-1.5 text-sm text-dim">
+                300 Level
+              </span>
+            </Reveal>
+
+            <Reveal delay={0.14}>
+              <p className="mt-10 max-w-md leading-8 text-dim">
+                I&apos;m building a solid foundation in software engineering,
+                problem-solving, system design and programming, with a focus on
+                how software is designed, built and improved to solve
+                meaningful problems.
+              </p>
+            </Reveal>
           </div>
 
-          <div className="mt-8 grid gap-6 md:mt-8 lg:grid-cols-[1.1fr_0.9fr] md:gap-8">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.25em] text-slate-400 sm:text-xs">
-                Degree
-              </p>
-              <p className="mt-3 text-lg font-semibold text-white sm:text-xl">
-                B.Eng. in Software Engineering
-              </p>
+          <div className="relative lg:col-span-7 lg:pl-10">
+            <p className="eyebrow mb-6">Focus areas</p>
 
-              <p className="mt-5 leading-7 text-sm text-slate-300 sm:mt-6 sm:leading-8 sm:text-base">
-                I am currently building a solid foundation in software engineering,
-                problem-solving, system design, programming, and real-world product
-                thinking. My learning is centered around understanding how software is
-                designed, built, and improved to solve meaningful problems.
-              </p>
-            </div>
+            <div className="relative">
+              {/* track + animated fill */}
+              <span
+                aria-hidden
+                className="absolute bottom-0 left-0 top-0 w-px bg-rule"
+              />
+              <motion.span
+                aria-hidden
+                style={{ scaleY: draw }}
+                className="absolute bottom-0 left-0 top-0 w-px origin-top bg-accent"
+              />
 
-            <div className="rounded-2xl border border-cyan-400/20 bg-slate-900/60 p-4 sm:p-5">
-              <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-300 sm:text-xs">
-                Focus areas
-              </p>
-
-              <ul className="mt-4 space-y-2 text-sm text-slate-300 sm:space-y-3 sm:text-base">
-                <li>• Software engineering fundamentals</li>
-                <li>• Data structures and algorithms</li>
-                <li>• Web development and frontend engineering</li>
-                <li>• Problem solving and system design</li>
-                <li>• Building practical projects</li>
-                <li>• AI enabled softwares</li>
-              </ul>
+              <ol ref={listRef} className="pl-8">
+                {focusAreas.map((area, i) => (
+                  <motion.li
+                    key={area}
+                    className="relative flex items-baseline gap-6 border-b border-rule py-6"
+                    initial={{ opacity: 0, x: 24 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={inViewOnce}
+                    transition={{ duration: 0.8, ease: easeOut, delay: i * 0.04 }}
+                  >
+                    <span
+                      aria-hidden
+                      className="absolute -left-[2.2rem] top-[2.1rem] h-2 w-2 rounded-full bg-accent"
+                    />
+                    <span className="eyebrow w-8 shrink-0">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="display-md text-[clamp(1.25rem,2vw,1.75rem)]!">
+                      {area}
+                    </span>
+                  </motion.li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>

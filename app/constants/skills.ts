@@ -3,7 +3,7 @@ import {
   SiTypescript,
   SiNextdotjs,
   SiTailwindcss,
-  SiGreensock,
+  SiFramer,
   SiThreedotjs,
   SiTensorflow,
 } from "react-icons/si";
@@ -80,13 +80,13 @@ export const skills = [
   },
 
   {
-    name: "GSAP",
-    level: 55,
+    name: "Framer Motion",
+    level: 60,
     group: "Animation",
-    icon: SiGreensock,
-    docs: "https://gsap.com/docs/v3/",
+    icon: SiFramer,
+    docs: "https://motion.dev/docs",
     description:
-      "GSAP powers premium animations, motion systems, and scroll-triggered interactions.",
+      "Framer Motion powers smooth, declarative animation: scroll-linked effects, layout transitions and gestures in React.",
   },
 
   {
@@ -109,3 +109,11 @@ export const skills = [
       "TensorFlow.js enables machine learning directly inside JavaScript applications.",
   },
 ];
+export type Tier = "Fluent" | "Working" | "Exploring";
+
+/** Maps the numeric level above onto a plainer, more honest label. */
+export function tierOf(level: number): Tier {
+  if (level >= 85) return "Fluent";
+  if (level >= 60) return "Working";
+  return "Exploring";
+}

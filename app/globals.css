@@ -1,33 +1,123 @@
 @import "tailwindcss";
 
+/*
+  Design tokens.
+  Semantic names (canvas / fg / dim / rule / accent) so a section can switch
+  theme by overriding variables, instead of every class knowing about colours.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #0b1220;           /* page background (deep slate) */
+  --raise: #131c2e;            /* cards, image frames */
+  --fg: #e2e8f0;               /* main text */
+  --dim: #94a3b8;              /* secondary text */
+  --rule: rgb(226 232 240 / 0.14);  /* thin borders and lines */
+  --accent: #22d3ee;           /* cyan */
+  --on-accent: #0b1220;        /* text on top of cyan buttons */
+}
+
+/* Light "paper" theme, used for the Direction chapter. */
+.theme-paper {
+  --canvas: #e2e8f0;
+  --raise: #cbd5e1;
+  --fg: #0f172a;
+  --dim: #475569;
+  --rule: rgb(15 23 42 / 0.16);
+  --accent: #0e7490;
+  --on-accent: #e2e8f0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-raise: var(--raise);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument), "Times New Roman", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background: #0b1220;
 }
 
 body {
-  background: #050816;
-  color: white;
-  font-family: Arial, Helvetica, sans-serif;
-}
-html {
-  scroll-behavior: smooth;
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-@utility button-strucuture {
-   @apply p-2 rounded-lg  md:rounded-full  text-xs md:text-lg  md:px-6 md:py-3 font-bold;
+section[id] {
+  scroll-margin-top: 4rem;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Small reusable pieces ------------------------------------------------ */
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+@utility display-xl {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.4vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.8vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+}
+
+@utility display-md {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 9999px;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
 }

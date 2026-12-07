@@ -1,5 +1,7 @@
 import Footer from "./components/Footer";
 import Navbar from "./components/NavBar";
+import Providers from "./components/Providers";
+import ScrollProgress from "./components/ScrollProgress";
 import About from "./sections/About";
 import Contact from "./sections/Contact";
 import Education from "./sections/Education";
@@ -10,16 +12,19 @@ import Vision from "./sections/Vision";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#050816] text-white">
+    <Providers>
+      <ScrollProgress />
       <Navbar />
-      <Hero />
-      <About />
-      <Education />
-      <Skills />
-      <Projects />
-      <Vision />
-      <Contact />
+      <main>
+        <Hero />
+        <About />
+        <Education />
+        <Skills />
+        <Projects />
+        <Vision />
+        <Contact />
+      </main>
       <Footer />
-    </main>
+    </Providers>
   );
 }

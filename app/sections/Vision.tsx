@@ -1,78 +1,88 @@
 "use client";
 
-import StarsBackground from "../components/StarsBackground";
+import { motion } from "framer-motion";
+import ChapterHeader from "../components/ChapterHeader";
+import Reveal from "../components/Reveal";
+import { easeOut, inViewOnce } from "../lib/motion";
+
+const principles = [
+  {
+    title: "Human-centered software",
+    body: "Future software should feel intuitive and natural, helping people interact with technology more seamlessly.",
+  },
+  {
+    title: "Intelligent interfaces",
+    body: "AI will increasingly become part of user experiences, helping systems become more adaptive, personalized and responsive.",
+  },
+  {
+    title: "Immersive web experiences",
+    body: "Modern web experiences will keep evolving through animation, motion systems, 3D interaction and real-time visuals.",
+  },
+];
 
 export default function Vision() {
   return (
+    // The one light chapter: a change of pace before the final stretch.
     <section
       id="vision"
-      className="relative overflow-hidden px-6 py-28 md:px-16 lg:px-24"
+      className="theme-paper relative bg-canvas px-6 py-28 text-fg md:px-12 md:py-40 lg:px-24"
     >
-      <div className="absolute inset-0 opacity-20">
-        <StarsBackground />
-      </div>
+      <div className="mx-auto max-w-7xl">
+        <ChapterHeader
+          number="05"
+          kicker="Direction"
+          title="Software will feel more intelligent, immersive and human."
+          emphasis={["human."]}
+        />
 
-      <div className="absolute left-1/2 top-1/2 h-125 w-125 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/10 blur-[140px]" />
+        <div className="mt-16 grid gap-10 md:mt-24 lg:grid-cols-2 lg:gap-24">
+          <Reveal>
+            <p className="leading-8 text-dim md:text-lg md:leading-9">
+              I see modern software evolving beyond static interfaces into
+              systems that are more interactive, adaptive and deeply
+              integrated into everyday life. The future of technology
+              isn&apos;t just about writing code. It&apos;s about creating
+              digital experiences that feel natural, responsive and meaningful
+              to people.
+            </p>
+          </Reveal>
 
-      <div className="relative z-10 mx-auto max-w-5xl text-center">
-        <p className="mb-4 text-sm uppercase tracking-[0.3em] text-cyan-400">
-          Vision
-        </p>
-
-        <h2 className="text-2xl font-bold leading-tight sm:text-2xl md:text-4xl lg:text-6xl">
-          I believe the future of software will feel more intelligent, immersive,
-          and human-centered.
-        </h2>
-
-        <p className="mx-auto mt-8 max-w-3xl leading-8 text-slate-400">
-          I see modern software evolving beyond static interfaces into systems
-          that are more interactive, adaptive, and deeply integrated into
-          everyday life. The future of technology is not just about writing code
-          — it&apos;s about creating digital experiences that feel natural,
-          responsive, and meaningful to people.
-        </p>
-
-        <p className="mx-auto mt-6 max-w-3xl leading-8 text-slate-400">
-          I&apos;m especially interested in the intersection of frontend
-          engineering, artificial intelligence, animation, and immersive web
-          experiences. I believe software will increasingly combine intelligent
-          systems with beautiful interfaces to create products that are both
-          functional and emotionally engaging.
-        </p>
-      </div>
-
-      <div className="relative z-10 mx-auto mt-20 grid max-w-7xl gap-6 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-4xl border border-white/10 bg-white/3 p-8 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40">
-          <h3 className="text-xl md:text-2xl font-bold text-white">
-            Human-Centered Software
-          </h3>
-
-          <p className="mt-5 leading-8 text-slate-400">
-            Future software should feel intuitive and natural, helping people
-            interact with technology more seamlessly.
-          </p>
+          <Reveal delay={0.08}>
+            <p className="leading-8 text-dim md:text-lg md:leading-9">
+              I&apos;m especially interested in the intersection of frontend
+              engineering, artificial intelligence, animation and immersive web
+              experiences, and in products that combine intelligent systems
+              with beautiful interfaces to be both functional and emotionally
+              engaging.
+            </p>
+          </Reveal>
         </div>
 
-        <div className="rounded-4xl border border-white/10 bg-white/3 p-8 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40">
-          <h3 className="text-xl md:text-2xl font-bold text-white">
-            Intelligent Interfaces
-          </h3>
-
-          <p className="mt-5 leading-8 text-slate-400">
-            AI will increasingly become part of user experiences, helping
-            systems become more adaptive, personalized, and responsive.
-          </p>
-        </div>
-
-        <div className="rounded-4xl border border-white/10 bg-white/3 p-8 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40">
-          <h3 className="text-xl md:text-2xl font-bold text-white">
-            Immersive Web Experiences
-          </h3>
-
-          <p className="mt-5 leading-8 text-slate-400">
-            Modern web experiences will continue evolving through animation,
-            motion systems, 3D interaction, and real-time visual experiences.
-          </p>
+        <div className="mt-20 grid gap-x-12 gap-y-14 md:mt-28 md:grid-cols-3">
+          {principles.map((p, i) => (
+            <motion.div
+              key={p.title}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inViewOnce}
+              transition={{ duration: 0.8, ease: easeOut, delay: i * 0.1 }}
+            >
+              {/* rule draws left to right */}
+              <motion.span
+                aria-hidden
+                className="block h-px origin-left bg-fg"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={inViewOnce}
+                transition={{ duration: 1.1, ease: easeOut, delay: i * 0.1 }}
+              />
+              <p className="eyebrow mt-5 text-accent!">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h3 className="display-md mt-3">{p.title}</h3>
+              <p className="mt-4 leading-7 text-dim">{p.body}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,67 +1,101 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
+import { motion, useScroll, useTransform } from "framer-motion";
 import PraisePhoto from "@/public/images/Praise-Photo.jpeg";
+import ChapterHeader from "../components/ChapterHeader";
+import Reveal from "../components/Reveal";
+import ScrollWords from "../components/ScrollWords";
+import { easeOut, inViewOnce } from "../lib/motion";
 
-const StarsBackground = dynamic(() => import("../components/StarsBackground"), {
-  ssr: false,
-});
+const facts = [
+  { label: "Studying", value: "B.Eng. Software Engineering, FUTO" },
+  { label: "Focus", value: "Frontend engineering and AI-enabled software" },
+  { label: "Open to", value: "Internships, freelance work and collaborations" },
+];
 
 export default function About() {
+  const photoRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: photoRef,
+    offset: ["start end", "end start"],
+  });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+
   return (
     <section
       id="about"
-      className="relative overflow-hidden px-4 py-24 sm:px-6 md:px-16 md:py-28 lg:px-24"
+      className="relative px-6 py-28 md:px-12 md:py-36 lg:px-24"
     >
-      <div className="absolute inset-0 opacity-25">
-        <StarsBackground />
-      </div>
+      <div className="mx-auto max-w-7xl">
+        <ChapterHeader
+          number="01"
+          kicker="Curiosity"
+          title="It started with wanting to see how things actually work."
+          emphasis={["actually"]}
+        />
 
-      <div className="absolute right-0 top-0 h-75 w-75 max-w-full rounded-full bg-cyan-500/10 blur-[120px]" />
+        <ScrollWords
+          className="display-md mt-16 max-w-4xl text-fg md:mt-24"
+          text="My journey into technology started from curiosity: wanting to understand how websites, applications and digital systems work behind the scenes. Over time, that curiosity became a strong passion for software engineering, frontend development and artificial intelligence."
+        />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl rounded-[1.75rem] border border-cyan-400/20 bg-[linear-gradient(90deg,rgba(34,211,238,0.18),rgba(255,255,255,0.05),rgba(34,211,238,0.18))] p-px sm:rounded-[2.5rem]">
-        <div className="grid min-w-0 items-center gap-10 rounded-[1.75rem] bg-[#050816]/90 p-4 backdrop-blur-md sm:rounded-[2.5rem] sm:p-6 lg:grid-cols-[0.9fr_1.1fr] lg:p-12 xl:gap-20">
-          <div className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-full border border-cyan-400/20 bg-slate-900/50 shadow-2xl shadow-cyan-500/10 sm:max-w-95 lg:ml-12 lg:max-w-105">
-            <Image
-              src={PraisePhoto}
-              alt="Praise Innocent"
-              fill
-              sizes="(max-width: 639px) calc(100vw - 4rem), (max-width: 1023px) 380px, 420px"
-              className="object-cover"
-            />
-          </div>
+        <div className="mt-20 grid items-start gap-14 md:mt-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+          <motion.div
+            ref={photoRef}
+            className="relative mx-auto w-full max-w-sm overflow-hidden border border-rule bg-raise lg:mx-0"
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={inViewOnce}
+            transition={{ duration: 1, ease: easeOut }}
+          >
+            <div className="relative aspect-4/5 w-full overflow-hidden">
+              <motion.div
+                className="absolute inset-0 -top-[8%] -bottom-[8%]"
+                style={{ y: photoY }}
+              >
+                <Image
+                  src={PraisePhoto}
+                  alt="Praise Innocent standing outdoors on the FUTO campus"
+                  fill
+                  sizes="(max-width: 1023px) 384px, 40vw"
+                  className="object-cover"
+                />
+              </motion.div>
+            </div>
+          </motion.div>
 
-          <div className="min-w-0 max-w-3xl">
-            <p className="mb-4 text-xs uppercase tracking-[0.24em] text-cyan-400 sm:text-sm sm:tracking-[0.3em]">
-              About Me
-            </p>
+          <div className="max-w-2xl">
+            <Reveal>
+              <p className="leading-8 text-dim md:text-lg md:leading-9">
+                I enjoy building modern, interactive web experiences. I started
+                with the foundations (HTML, CSS, JavaScript and TypeScript) and
+                now bring them to life with React, Next.js, Tailwind CSS and
+                Framer Motion.
+              </p>
+            </Reveal>
 
-            <h2 className="text-2xl font-bold leading-tight sm:text-4xl md:text-5xl">
-              A software engineering student passionate about building
-              futuristic digital experiences.
-            </h2>
+            <Reveal delay={0.08}>
+              <p className="mt-6 leading-8 text-dim md:text-lg md:leading-9">
+                Right now I&apos;m focused on growing as an engineer: learning
+                deeply, and building projects that combine creativity, software
+                and innovation.
+              </p>
+            </Reveal>
 
-            <p className="mt-6 text-base leading-7 text-slate-400 sm:mt-8 sm:leading-8">
-              My journey into technology started from curiosity - wanting to
-              understand how websites, applications, and digital systems
-              actually work behind the scenes. Over time, that curiosity became
-              a strong passion for software engineering, frontend development,
-              and artificial intelligence.
-            </p>
-
-            <p className="mt-6 text-base leading-7 text-slate-400 sm:leading-8">
-              I enjoy building modern and interactive web experiences using
-              foundation technologies like HTML, CSS, JavaScript, and
-              TypeScript, then bringing them to life with React, Next.js,
-              TailwindCSS, GSAP, and Three.js.
-            </p>
-
-            <p className="mt-6 text-base leading-7 text-slate-400 sm:leading-8">
-              Currently, I&apos;m focused on growing as an engineer, learning
-              deeply, and building projects that combine creativity, software,
-              and innovation.
-            </p>
+            <dl className="mt-12 border-t border-rule">
+              {facts.map((fact, i) => (
+                <Reveal
+                  key={fact.label}
+                  delay={0.1 + i * 0.07}
+                  className="grid gap-1 border-b border-rule py-5 sm:grid-cols-[8rem_1fr] sm:gap-6"
+                >
+                  <dt className="eyebrow pt-1">{fact.label}</dt>
+                  <dd className="text-fg">{fact.value}</dd>
+                </Reveal>
+              ))}
+            </dl>
           </div>
         </div>
       </div>

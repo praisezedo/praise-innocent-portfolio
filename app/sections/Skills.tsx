@@ -1,95 +1,136 @@
 "use client";
 
-import StarsBackground from "../components/StarsBackground";
-import { skills } from "../constants/skills";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import ChapterHeader from "../components/ChapterHeader";
+import Reveal from "../components/Reveal";
+import { skills, tierOf, type Tier } from "../constants/skills";
+import { easeOut } from "../lib/motion";
+
+const filters: ("All" | Tier)[] = ["All", "Fluent", "Working", "Exploring"];
+
+const blurb: Record<"All" | Tier, string> = {
+  All: "Everything I currently use and study.",
+  Fluent: "What I reach for without thinking.",
+  Working: "Tools I build real projects with.",
+  Exploring: "Where I'm deliberately stretching.",
+};
 
 export default function Skills() {
+  const [filter, setFilter] = useState<"All" | Tier>("All");
+
+  const visible = skills.filter(
+    (s) => filter === "All" || tierOf(s.level) === filter
+  );
+
   return (
     <section
       id="skills"
-      className="relative overflow-hidden px-6 py-28 md:px-16 lg:px-24"
+      className="relative border-t border-rule px-6 py-28 md:px-12 md:py-36 lg:px-24"
     >
-      <div className="absolute inset-0 opacity-25">
-        <StarsBackground />
-      </div>
-      <div className="absolute left-0 top-20 h-75 w-75 rounded-full bg-cyan-500/10 blur-[120px]" />
+      <div className="mx-auto max-w-7xl">
+        <ChapterHeader
+          number="03"
+          kicker="Craft"
+          title="The tools I use to turn ideas into interfaces."
+          emphasis={["interfaces."]}
+        />
 
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="mb-4 text-sm uppercase tracking-[0.3em] text-cyan-400">
-            My Stack
-          </p>
+        <Reveal className="mt-14 flex flex-col gap-6 md:mt-20 md:flex-row md:items-end md:justify-between">
+          <p className="max-w-md text-dim">{blurb[filter]}</p>
 
-          <h2 className="text-2xl font-bold leading-tight sm:text-4xl md:text-5xl">
-            Technologies I use to build modern digital experiences.
-          </h2>
-
-          <p className="mt-6 leading-8 text-slate-400">
-            These are the technologies I currently use and study while growing
-            as a frontend engineer and future AI-focused developer.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {skills.map((skill) => {
-            const Icon = skill.icon;
-
-            return (
-              <article
-                key={skill.name}
-                className="skill-card flex h-full flex-col rounded-4xl border border-white/10 bg-white/3 p-6 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-cyan-400/40 hover:bg-cyan-400/5"
+          <div
+            role="tablist"
+            aria-label="Filter by proficiency"
+            className="flex flex-wrap gap-1 rounded-full border border-rule p-1"
+          >
+            {filters.map((f) => (
+              <button
+                key={f}
+                role="tab"
+                type="button"
+                aria-selected={filter === f}
+                onClick={() => setFilter(f)}
+                className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
+                  filter === f ? "text-on-accent" : "text-dim hover:text-fg"
+                }`}
               >
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
-                    <Icon className="text-3xl text-cyan-400" />
-                  </div>
+                {filter === f && (
+                  <motion.span
+                    layoutId="skill-pill"
+                    className="absolute inset-0 rounded-full bg-accent"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative">{f}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
 
-                  <div>
-                    <h3 className="text-xl font-bold text-white">
-                      {skill.name}
-                    </h3>
+        <ul className="relative mt-8 border-t border-rule">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((skill) => {
+              const Icon = skill.icon;
+              const tier = tierOf(skill.level);
 
-                    <p className="text-sm text-cyan-400">
-                      {skill.group}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-5 grow text-sm leading-7 text-slate-400">
-                  {skill.description}
-                </p>
-
-                <div className="mt-6">
-                  <div className="mb-2 flex justify-between text-sm">
-                    <span className="text-slate-300">
-                      Current confidence
-                    </span>
-
-                    <span className="text-cyan-400">
-                      {skill.level}%
-                    </span>
-                  </div>
-
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className="h-full rounded-full bg-cyan-400 transition-all duration-500"
-                      style={{ width: `${skill.level}%` }}
-                    />
-                  </div>
-                </div>
-
-                <a
-                  href={skill.docs}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-6 inline-block text-sm font-semibold text-cyan-400 transition hover:text-cyan-300"
+              return (
+                <motion.li
+                  key={skill.name}
+                  layout
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.45, ease: easeOut }}
+                  className="group border-b border-rule"
                 >
-                  Read Documentation &rarr;
-                </a>
-              </article>
-            );
-          })}
-        </div>
+                  <a
+                    href={skill.docs}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${skill.name} documentation`}
+                    className="grid items-center gap-x-8 gap-y-3 px-1 py-6 transition-colors md:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)_9rem] md:py-7 md:hover:bg-fg/3"
+                  >
+                    <div className="flex items-center gap-4">
+                      <Icon
+                        className="shrink-0 text-2xl text-dim transition-colors group-hover:text-accent"
+                        aria-hidden
+                      />
+                      <div>
+                        <h3 className="display-md text-[clamp(1.4rem,2.2vw,1.9rem)]!">
+                          {skill.name}
+                        </h3>
+                        <p className="eyebrow mt-1">{skill.group}</p>
+                      </div>
+                    </div>
+
+                    <p className="text-sm leading-7 text-dim md:text-base">
+                      {skill.description}
+                    </p>
+
+                    <div className="flex items-center gap-4 md:justify-end">
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs ${
+                          tier === "Fluent"
+                            ? "border-accent/60 text-accent"
+                            : "border-rule text-dim"
+                        }`}
+                      >
+                        {tier}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="text-dim transition-all group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-accent"
+                      >
+                        ↗
+                      </span>
+                    </div>
+                  </a>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </ul>
       </div>
     </section>
   );

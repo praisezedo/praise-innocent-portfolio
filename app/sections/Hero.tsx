@@ -1,140 +1,135 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, Download } from "lucide-react";
 import PraiseAvatar from "@/public/images/Praise - avatar.jpeg";
-import { Download } from "lucide-react";
-
-const HeroScene = dynamic(() => import("../components/HeroScene"), {
-  ssr: false,
-});
+import WordReveal from "../components/WordReveal";
+import { easeOut } from "../lib/motion";
 
 export default function Hero() {
-  useGSAP(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.set(".hero-text, .hero-avatar", { autoAlpha: 1, y: 0 });
-      return;
-    }
+  const ref = useRef<HTMLElement>(null);
 
-    gsap.fromTo(
-      ".hero-text",
-      { y: 28, autoAlpha: 0 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.8,
-        stagger: 0.08,
-        ease: "power2.out",
-        clearProps: "transform",
-      }
-    );
+  // As the hero scrolls away, the portrait drifts slower than the text.
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  const portraitY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-10%"]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
-    gsap.fromTo(
-      ".hero-avatar",
-      { y: 28, autoAlpha: 0 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.8,
-        delay: 0.15,
-        ease: "power2.out",
-        clearProps: "transform",
-      }
-    );
-  }, []);
+  const rise = (delay: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, ease: easeOut, delay },
+  });
 
   return (
-    <section className="relative min-h-screen overflow-hidden px-6 pt-28 md:px-16 lg:px-24">
-      <div className="absolute inset-0 opacity-40">
-        <HeroScene />
-      </div>
+    <section
+      ref={ref}
+      id="top"
+      className="relative flex min-h-svh flex-col overflow-hidden px-6 pt-28 md:px-12 lg:px-24"
+    >
+      {/* A single warm light source; deliberately quiet. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 top-10 h-136 w-136 rounded-full bg-accent/10 blur-[140px]"
+      />
 
-      <div className="absolute left-1/2 top-1/2 h-125 w-125 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-500/20 blur-[120px]" />
+      <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 pb-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-16">
+        <motion.div style={{ y: textY, opacity: fade }}>
+          <motion.p {...rise(0.1)} className="eyebrow">
+            Frontend developer · Software engineering student
+          </motion.p>
 
-      <div className="relative z-10 grid min-h-[calc(100vh-7rem)] items-center gap-12 lg:grid-cols-2">
-        <div className="order-2 lg:order-1">
-          <p className="hero-text mb-4 text-cyan-400" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>Hello, I&apos;m</p>
+          <WordReveal
+            as="h1"
+            immediate
+            delay={0.25}
+            text="Praise Innocent builds software that makes people's lives easier."
+            emphasis={["easier."]}
+            className="display-xl mt-8"
+          />
 
-          <h1 className="hero-text sm:text-4xl text-3xl font-bold tracking-tight md:text-7xl" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
-            Praise Innocent
-          </h1>
+          <motion.p
+            {...rise(0.95)}
+            className="mt-8 max-w-xl text-base leading-8 text-dim md:text-lg"
+          >
+            I study software engineering at FUTO and build thoughtful web
+            interfaces, with a long-term focus on AI-enabled software that
+            feels natural to use.
+          </motion.p>
 
-          <h2 className="hero-text mt-4 text-lg font-semibold text-slate-300 md:text-4xl" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
-            Frontend Developer & AI Enthusiast
-          </h2>
-
-          <p className="hero-text mt-6 max-w-2xl leading-8 text-slate-400" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
-            I build clean, futuristic web experiences with modern frontend
-            technologies, and I&apos;m deeply interested in combining software
-            with artificial intelligence to solve real problems.
-          </p>
-
-          <div className="hero-text mt-8 flex gap-2 sm:gap-4" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
+          <motion.div
+            {...rise(1.1)}
+            className="mt-10 flex flex-wrap items-center gap-3"
+          >
             <a
               href="#projects"
-              className="bg-cyan-400 button-strucuture text-slate-950 transition hover:bg-cyan-300"
+              className="btn bg-fg text-canvas hover:bg-accent hover:text-on-accent"
             >
-              View Projects
-            </a>
-
-            <a
-              href="#contact"
-              className="button-strucuture border border-slate-600 text-white transition hover:border-cyan-400 hover:text-cyan-400"
-            >
-              Contact Me
+              View selected work
+              <ArrowDown className="h-4 w-4" aria-hidden />
             </a>
 
             <a
               href="/resume/Praise-Innocent-resume.pdf"
               download="Praise-Innocent-CV.pdf"
-              className="button-strucuture flex gap-1 border border-cyan-400 text-cyan-400 transition hover:bg-cyan-400 hover:text-slate-950"
+              className="btn border border-rule text-fg hover:border-accent hover:text-accent"
             >
-              <Download className="mr-1 inline-block h-4 w-4" />
+              <Download className="h-4 w-4" aria-hidden />
               Download CV
             </a>
+
+            <a
+              href="#contact"
+              className="px-3 py-3 text-sm text-dim underline-offset-4 transition-colors hover:text-fg hover:underline"
+            >
+              Get in touch
+            </a>
+          </motion.div>
+        </motion.div>
+
+        {/* Arched portrait: image drifts inside a fixed frame. */}
+        <motion.div
+          className="relative mx-auto w-full max-w-xs lg:mr-0 lg:max-w-sm"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.1, ease: easeOut, delay: 0.35 }}
+        >
+          <div
+            aria-hidden
+            className="absolute inset-0 translate-x-4 translate-y-4 rounded-t-full border border-accent/40"
+          />
+          <div className="relative aspect-4/5 overflow-hidden rounded-t-full bg-raise">
+            <motion.div
+              className="absolute inset-0 top-[-7%] bottom-[-7%]"
+              style={{ y: portraitY }}
+            >
+              <Image
+                src={PraiseAvatar}
+                alt="Illustrated portrait of Praise Innocent"
+                fill
+                priority
+                sizes="(max-width: 1023px) 320px, 384px"
+                className="object-cover"
+              />
+            </motion.div>
           </div>
-
-          <div className="hero-text mt-12 flex gap-4 md:gap-8" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
-            <div>
-              <h3 className="stat-number text-2xl md:text-3xl font-bold text-cyan-400">
-                10+
-              </h3>
-              <p className="mt-1 text-xs md:text-sm text-slate-400">Projects Built</p>
-            </div>
-
-            <div>
-              <h3 className="stat-number text-2xl md:text-3xl font-bold text-cyan-400">
-                8+
-              </h3>
-              <p className="mt-1 text-xs md:text-sm text-slate-400">Technologies</p>
-            </div>
-
-            <div>
-              <h3 className="stat-number text-2xl md:text-3xl font-bold text-cyan-400">
-                1+
-              </h3>
-              <p className="mt-1 text-xs md:text-sm text-slate-400">
-                Years Learning & Building
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="hero-avatar order-1 flex justify-center lg:order-2 lg:justify-end" style={{ opacity: 0, visibility: "hidden", transform: "translate3d(0, 28px, 0)" }}>
-          <div className="relative h-80 w-[320px] overflow-hidden rounded-full border border-cyan-400/30 bg-slate-900/60 shadow-2xl shadow-cyan-500/20 md:h-105 md:w-105">
-            <Image
-              src={PraiseAvatar}
-              alt="Avatar illustration of Praise Innocent"
-              fill
-              priority
-              sizes="(max-width: 767px) 320px, 420px"
-              className="object-cover"
-            />
-          </div>
-        </div>
+        </motion.div>
       </div>
+
+      <motion.div
+        {...rise(1.4)}
+        className="relative mx-auto flex w-full max-w-7xl items-center justify-between gap-6 border-t border-rule py-5"
+      >
+        <p className="eyebrow">B.Eng. Software Engineering · FUTO · 400 Level</p>
+        <p className="eyebrow hidden sm:block">
+          Open to internships, freelance and frontend roles
+        </p>
+      </motion.div>
     </section>
   );
 }
